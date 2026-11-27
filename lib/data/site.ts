@@ -9,7 +9,7 @@ export const SITE = {
   title: 'Software Developer & DevOps Engineer',
   email: 'bharathmalayalam25@gmail.com',
   location: 'Karur, Tamil Nadu, India',
-  resumePath: '/Bharath_Malayalam_Resume.pdf',
+  resumePath: '/Bharath Resume.pdf',
   github: 'https://github.com/BharathMalayalam',
   linkedin: 'https://www.linkedin.com/in/bharath-malayalam',
   leetcode: 'https://leetcode.com/u/F0fCjsIq3u/',
