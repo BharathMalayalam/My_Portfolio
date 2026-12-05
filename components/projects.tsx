@@ -210,7 +210,7 @@ function ProjectCard({
   index: number
   inView: boolean
 }) {
-  const isReversed = index % 2 === 1
+  const isReversed = index % 2 === 0
   return (
     <motion.div
       variants={fadeUp(0.2 + index * 0.1)}

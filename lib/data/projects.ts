@@ -3,6 +3,36 @@ import type { Project } from '@/lib/types/portfolio'
 export const PROJECTS: Project[] = [
   {
     id: 1,
+    title: 'CloudCostAI',
+    tagline: 'Real-time · Cloud · Scalable',
+    description:
+      'Developed an AI-powered platform to monitor, analyze, predict and optimize cloud spending across multiple cloud accounts through a unified dashboard.',
+    image: '/cloudcostai.jpeg',
+    tech: ['MERN Stack', 'AWS', 'Oracle OCI', 'Docker', 'Jenkins'],
+    category: 'Cloud & DevOps',
+    github: 'https://github.com/BharathMalayalam/CloudCostAI',
+    demo: 'http://140.245.211.87/',
+    featured: true,
+    gradient: 'from-primary via-accent to-orange-300',
+    status: 'Live',
+  },
+  {
+  id: 2,
+  title: 'ROOMMATES',
+  tagline: 'Verified · Affordable · Flexible Stay',
+  description:
+    'Developed a platform connecting students and working professionals with verified PG accommodations and rental spaces, enabling direct owner connections, flexible booking durations, and location-based accommodation discovery.',
+  image: '/roomates.jpeg',
+  tech: ['MERN Stack', 'Oracle OCI', 'Docker', 'Jenkins', 'GitHub Actions' , 'Amazon S3'],
+  category: 'Full Stack & Cloud',
+  github: 'https://github.com/BharathMalayalam/RoomMates',
+  demo: 'https://roommates.devs.surf/',
+  featured: true,
+  gradient: 'from-primary via-accent to-orange-300',
+  status: 'Development',
+  },
+  {
+    id: 3,
     title: 'CodeDaily',
     tagline: 'Real-time · Full-stack · Scalable',
     description:
@@ -17,7 +47,7 @@ export const PROJECTS: Project[] = [
     status: 'Live',
   },
   {
-    id: 2,
+    id: 4,
     title: 'AXIS',
     tagline: 'AWS · CI/CD pipelines · Docker',
     description:
@@ -32,7 +62,7 @@ export const PROJECTS: Project[] = [
     status: 'Live',
   },
   {
-    id: 3,
+    id: 5,
     title: 'INFOSTREAM',
     tagline: 'Notification System',
     description:
@@ -47,7 +77,7 @@ export const PROJECTS: Project[] = [
     status: 'Live',
   },
   {
-    id: 4,
+    id: 6,
     title: 'SkyCast',
     tagline: 'Weather-App',
     description:
@@ -62,7 +92,7 @@ export const PROJECTS: Project[] = [
     status: 'Live',
   },
   {
-    id: 5,
+    id: 7,
     title: 'Agri-Product Website',
     tagline: 'E-commerce Website',
     description:
@@ -77,11 +107,17 @@ export const PROJECTS: Project[] = [
   },
 ]
 
+export function getProjectsInDisplayOrder(projects: Project[] = PROJECTS): Project[] {
+  return [...projects].sort((a, b) => a.id - b.id)
+}
+
 export function getFeaturedProject(projects: Project[] = PROJECTS): Project {
-  return projects.find((p) => p.featured) ?? projects[0]
+  const orderedProjects = getProjectsInDisplayOrder(projects)
+  return orderedProjects.find((p) => p.featured) ?? orderedProjects[0]
 }
 
 export function getOtherProjects(projects: Project[] = PROJECTS): Project[] {
-  const featured = getFeaturedProject(projects)
-  return projects.filter((p) => p.id !== featured.id)
+  const orderedProjects = getProjectsInDisplayOrder(projects)
+  const featured = getFeaturedProject(orderedProjects)
+  return orderedProjects.filter((p) => p.id !== featured.id)
 }
