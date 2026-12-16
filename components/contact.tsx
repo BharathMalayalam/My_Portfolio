@@ -2,10 +2,11 @@
 
 import { motion, AnimatePresence } from 'framer-motion'
 import { useInView } from 'react-intersection-observer'
-import { useCallback, useEffect, useState } from 'react'
-import { Send, MapPin,
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  Send,
+  MapPin,
   MessageSquare,
-  Sparkles,
   CheckCircle2,
   ArrowUpRight,
 } from 'lucide-react'
@@ -16,9 +17,31 @@ import { RollingTextButton } from '@/components/ui/rolling-text-button'
 import { CONTACT_LIMITS, validateContactForm } from '@/lib/validation/contact'
 import type { ContactFormData, ContactFormField } from '@/lib/types/portfolio'
 
-// Initialize EmailJS
-if (typeof window !== 'undefined') {
-  emailjs.init(process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || '')
+const EMAILJS_CONFIG = {
+  serviceId: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || 'service_i4y1c09',
+  templateId: process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || 'template_oxefupg',
+  publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY || 'cNKV0ni1HkiDxy3Qz',
+} as const
+
+const FIELD_MAX_LENGTH: Partial<Record<ContactFormField, number>> = {
+  name: CONTACT_LIMITS.name.max,
+  email: CONTACT_LIMITS.email.max,
+  message: CONTACT_LIMITS.message.max,
+}
+
+function getEmailErrorMessage(error: unknown): string {
+  if (typeof error === 'string' && error.trim()) return error
+  if (
+    error &&
+    typeof error === 'object' &&
+    'text' in error &&
+    typeof error.text === 'string' &&
+    error.text.trim()
+  ) {
+    return error.text
+  }
+  if (error instanceof Error && error.message.trim()) return error.message
+  return 'Failed to send message. Please try again or email me directly.'
 }
 
 const INITIAL_FORM: ContactFormData = {
@@ -50,12 +73,23 @@ export function Contact() {
   const [status, setStatus] = useState<SubmitStatus>('idle')
   const [focused, setFocused] = useState<ContactFormField | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey })
+
+    return () => {
+      if (resetTimerRef.current) {
+        clearTimeout(resetTimerRef.current)
+      }
+    }
+  }, [])
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
       const { name, value } = e.target
       const field = name as ContactFormField
-      const maxLength = field === 'message' ? CONTACT_LIMITS.message.max : CONTACT_LIMITS.name.max
+      const maxLength = FIELD_MAX_LENGTH[field] ?? CONTACT_LIMITS.name.max
 
       setFormData((prev) => ({ ...prev, [field]: value.slice(0, maxLength) }))
       setErrors((prev) => ({ ...prev, [field]: undefined }))
@@ -66,7 +100,13 @@ export function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (status === 'loading') return
+
     setSubmitError(null)
+    if (resetTimerRef.current) {
+      clearTimeout(resetTimerRef.current)
+      resetTimerRef.current = null
+    }
 
     const validation = validateContactForm(formData)
     if (!validation.success || !validation.sanitized) {
@@ -74,28 +114,38 @@ export function Contact() {
       return
     }
 
+    const { name, email, subject, message } = validation.sanitized
+    const subjectLabel =
+      SUBJECT_OPTIONS.find((opt) => opt.value === subject)?.label ?? subject
+
     setStatus('loading')
     setErrors({})
 
     try {
       await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID || '',
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID || '',
+        EMAILJS_CONFIG.serviceId,
+        EMAILJS_CONFIG.templateId,
         {
-          from_name: validation.sanitized.name,
-          from_email: validation.sanitized.email,
-          subject: validation.sanitized.subject,
-          message: validation.sanitized.message,
-          to_email: 'bharathmalayalam25@gmail.com',
+          from_name: name,
+          name,
+          from_email: email,
+          email,
+          reply_to: email,
+          subject: subjectLabel,
+          message,
+          to_email: SITE.email,
+          to_name: SITE.name,
         },
+        { publicKey: EMAILJS_CONFIG.publicKey },
       )
 
       setFormData(INITIAL_FORM)
       setStatus('success')
-      setTimeout(() => setStatus('idle'), 4000)
+      resetTimerRef.current = setTimeout(() => setStatus('idle'), 4000)
     } catch (error) {
+      console.error('[contact] EmailJS send failed:', error)
       setStatus('error')
-      setSubmitError(error instanceof Error ? error.message : 'Something went wrong. Please try again.')
+      setSubmitError(getEmailErrorMessage(error))
     }
   }
 
@@ -222,7 +272,6 @@ export function Contact() {
                         id="name"
                         label="Full Name"
                         error={errors.name}
-                        inputClass={inputClass('name')}
                       >
                         <input
                           type="text"
@@ -244,7 +293,6 @@ export function Contact() {
                         id="email"
                         label="Email Address"
                         error={errors.email}
-                        inputClass={inputClass('email')}
                       >
                         <input
                           type="email"
@@ -368,7 +416,6 @@ function FormField({
   id: string
   label: string
   error?: string
-  inputClass?: string
   children: React.ReactNode
 }) {
   return (
