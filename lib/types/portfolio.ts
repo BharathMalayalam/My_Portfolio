@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ElementType } from 'react'
 
-export type ProjectStatus = 'Live' | 'In Progress'
+export type ProjectStatus = 'Live' | 'In Progress' | 'Development'
 
 export interface NavItem {
   label: string
