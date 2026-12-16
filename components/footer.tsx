@@ -27,7 +27,7 @@ export function Footer() {
             viewport={{ once: true }}
           >
             <div className="text-3xl font-black bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-3">
-              Bharath M.L
+              <h1>Bharath M.L</h1>
             </div>
             <p className="text-muted-foreground text-sm leading-relaxed">
               Building scalable solutions
